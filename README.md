@@ -1,27 +1,64 @@
 # PaperclipActiveadminApp
 
-## System dependencies
+ActiveAdmin の管理画面から、友だち（`Friend`）の名前とアバター画像を登録・表示・編集・削除するサンプルアプリです。
+アバター画像は Paperclip（後継フォークの kt-paperclip）で AWS S3 に保存します。
 
-- ruby 2.3.3
+## 動作環境
 
-## Getting started
+- Ruby 4.0.10（`.ruby-version` を参照）
+- Rails 8.1
+- ActiveAdmin 3.5（ログイン機能なし）
+- kt-paperclip 8.0
+- SQLite 3
 
-### AWS S3 でバケットを作る
+## はじめかた
 
-[S3 Management Console](https://console.aws.amazon.com/s3)
-![Console image](https://cloud.githubusercontent.com/assets/6139686/21469940/e31e489a-cab3-11e6-8d62-a1512a4ccb48.jpeg)
+### 1. AWS S3 でバケットを作る
 
-「非付与者: 全員」というのはいかにもアレですが、とりあえず……。
-難読化くらいはしたいところです。
+[S3 マネジメントコンソール](https://console.aws.amazon.com/s3)でバケットを作ります。
+アバター画像はブラウザから S3 の URL で直接読み込むので、アップロード先（`friends/` 以下）を誰でも読めるようにします。
 
-### インストール ＆ 実行
-```bash
-% gem install bundler
-% git https://github.com/maangie/paperclip_activeadmin_app.git
-% cd paperclip_activeadmin_app
-% bin/bundle
-% rails db:migrate
-% rails server
+このアプリはアップロード時に ACL を付けません。バケットの「パブリックアクセスをすべてブロック」のうち、
+バケットポリシーに関する 2 項目を外し、次のようなバケットポリシーを設定してください。
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": "*",
+    "Action": "s3:GetObject",
+    "Resource": "arn:aws:s3:::バケット名/friends/*"
+  }]
+}
 ```
-## Access
-http://localhost:3000/admin/friends
+
+アプリが使う IAM ユーザーには、このバケットへの `s3:PutObject`、`s3:GetObject`、`s3:DeleteObject` を許可します。
+
+### 2. 環境変数を設定する
+
+プロジェクト直下に `.env` を作り、S3 の接続情報を書きます（`.env` は Git の管理対象外です）。
+
+```bash
+S3_BUCKET_NAME=バケット名
+AWS_REGION=ap-northeast-1
+AWS_ACCESS_KEY_ID=アクセスキー ID
+AWS_SECRET_ACCESS_KEY=シークレットアクセスキー
+```
+
+画像の URL のホスト名は `s3.<AWS_REGION>.amazonaws.com` になります。変えたいときは `S3_HOST_NAME` を設定してください。
+
+### 3. インストールと起動
+
+```bash
+git clone https://github.com/maangie/paperclip_activeadmin_app.git
+cd paperclip_activeadmin_app
+bundle install
+bin/rails db:prepare
+bin/rails server
+```
+
+## アクセス
+
+- 友だちの一覧: http://localhost:3000/admin/friends
+- ダッシュボード: http://localhost:3000/admin
