@@ -27,8 +27,9 @@ class AdminFriendsTest < ActionDispatch::IntegrationTest
 
   # フォームから名前とアバター画像を登録できる。
   test "アバター画像付きで登録できる" do
+    avatar = fixture_file_upload("avatar.png", "image/png")
     assert_difference "Friend.count", 1 do
-      post admin_friends_path, params: { friend: { name: "高橋次郎", avatar: upload("avatar.png", "image/png") } }
+      post admin_friends_path, params: { friend: { name: "高橋次郎", avatar: avatar } }
     end
 
     friend = Friend.order(:id).last
@@ -39,8 +40,9 @@ class AdminFriendsTest < ActionDispatch::IntegrationTest
 
   # 画像でないファイルは登録できず、エラー付きでフォームが表示し直される。
   test "画像でないファイルは登録できない" do
+    avatar = fixture_file_upload("not_image.txt", "text/plain")
     assert_no_difference "Friend.count" do
-      post admin_friends_path, params: { friend: { name: "高橋次郎", avatar: upload("not_image.txt", "text/plain") } }
+      post admin_friends_path, params: { friend: { name: "高橋次郎", avatar: avatar } }
     end
 
     assert_response :success
@@ -79,19 +81,10 @@ class AdminFriendsTest < ActionDispatch::IntegrationTest
 
   private
 
-  # test/fixtures/files のファイルをアップロード用に包む。
-  #
-  # filename:: test/fixtures/files 内のファイル名
-  # content_type:: ファイルの Content-Type
-  # 戻り値:: Rack::Test::UploadedFile
-  def upload(filename, content_type)
-    fixture_file_upload(filename, content_type)
-  end
-
   # アバター画像付きの友だちを保存して返す。
   #
   # 戻り値:: 保存済みの Friend
   def create_friend_with_avatar
-    Friend.create!(name: "伊藤四郎", avatar: upload("avatar.png", "image/png"))
+    Friend.create!(name: "伊藤四郎", avatar: fixture_file_upload("avatar.png", "image/png"))
   end
 end
