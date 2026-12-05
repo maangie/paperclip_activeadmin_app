@@ -1,6 +1,7 @@
 # PaperclipActiveadminApp
 
-ActiveAdmin の管理画面から、友だち（`Friend`）の名前とアバター画像を登録・表示・編集・削除するサンプルアプリです。
+友だち（`Friend`）の名前とアバター画像を登録・表示・編集・削除するサンプルアプリです。
+ActiveAdmin の管理画面と、scaffold 形式の公開ページの両方から操作できます。
 アバター画像は Paperclip（後継フォークの kt-paperclip）で AWS S3 に保存します。
 
 ## 動作環境
@@ -60,5 +61,6 @@ bin/rails server
 
 ## アクセス
 
-- 友だちの一覧: http://localhost:3000/admin/friends
-- ダッシュボード: http://localhost:3000/admin
+- 管理画面の友だちの一覧: http://localhost:3000/admin/friends
+- 管理画面のダッシュボード: http://localhost:3000/admin
+- 公開ページの友だちの一覧: http://localhost:3000/friends

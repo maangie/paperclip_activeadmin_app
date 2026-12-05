@@ -10,7 +10,7 @@ ActiveAdmin.register Friend do
     column :name
 
     column "Avatar" do |friend|
-      image_tag friend.avatar.url if friend.avatar.present?
+      avatar_image_tag friend
     end
 
     column :avatar_file_size, sortable: :avatar_file_size do |friend|
@@ -22,7 +22,7 @@ ActiveAdmin.register Friend do
   end
 
   show do
-    image_tag friend.avatar.url if friend.avatar.present?
+    avatar_image_tag friend
   end
 
   form do |f|

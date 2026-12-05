@@ -1,0 +1,13 @@
+<p id="notice"><%= notice %></p>
+
+<% content_for :title, "Showing friend" %>
+
+<p>
+  <strong>Name:</strong>
+  <%= @friend.name %>
+
+  <%= avatar_image_tag @friend %>
+</p>
+
+<%= link_to "Edit", edit_friend_path(@friend) %> |
+<%= link_to "Back", friends_path %>
